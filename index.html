@@ -1,107 +1,62 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>AR Human Anatomy — Heart Explorer</title>
-  <meta name="description" content="A small marker-based augmented reality learning prototype for exploring the human heart." />
-  <meta name="theme-color" content="#07111f" />
-  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
-  <script src="https://raw.githack.com/AR-js-org/AR.js/3.4.7/aframe/build/aframe-ar.js"></script>
-  <style>
-    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: #07111f; color: #f6f8fb; }
-    .hud { position: fixed; z-index: 10; inset: 0 0 auto; padding: max(14px, env(safe-area-inset-top)) 16px 14px; background: linear-gradient(180deg, rgba(5,12,23,.94), rgba(5,12,23,.72), transparent); pointer-events: none; }
-    .topline { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-    .brand { font-size: 12px; letter-spacing: .13em; text-transform: uppercase; color:#9fb3cb; font-weight:700; }
-    .pill { font-size:11px; border:1px solid #34506c; color:#b8d9ff; border-radius:999px; padding:6px 9px; background:#10243a; }
-    h1 { font-size: clamp(22px, 5vw, 30px); margin: 9px 0 3px; letter-spacing:-.04em; }
-    .sub { color:#c0ccda; font-size:13px; margin:0; max-width:560px; line-height:1.4; }
-    .bottom { position:fixed; z-index:11; left:12px; right:12px; bottom:max(12px, env(safe-area-inset-bottom)); display:grid; gap:10px; }
-    .panel { background:rgba(7,17,31,.91); border:1px solid rgba(150,180,215,.22); border-radius:18px; padding:13px; backdrop-filter:blur(14px); box-shadow:0 12px 40px rgba(0,0,0,.28); }
-    .status { display:flex; align-items:center; gap:8px; color:#d7e4f2; font-size:13px; margin-bottom:10px; }
-    .dot { width:8px; height:8px; border-radius:50%; background:#f2b84b; box-shadow:0 0 0 4px rgba(242,184,75,.12); }
-    .dot.ready { background:#56d69a; box-shadow:0 0 0 4px rgba(86,214,154,.12); }
-    .actions { display:flex; gap:8px; flex-wrap:wrap; }
-    button { appearance:none; border:1px solid #35506c; background:#132940; color:#eff6ff; border-radius:12px; padding:10px 13px; font:600 13px inherit; cursor:pointer; }
-    button.primary { background:#d94d62; border-color:#d94d62; color:white; }
-    button:active { transform:scale(.98); }
-    .fact { color:#b9c8d9; font-size:12px; line-height:1.45; margin:10px 2px 0; }
-    .fact strong { color:#fff; }
-    .hint { text-align:center; color:#a8b8ca; font-size:11px; }
-    .a-enter-vr, .a-enter-ar { display:none !important; }
-    @media (min-width:700px) { .bottom { max-width:520px; left:50%; right:auto; width:calc(100% - 24px); transform:translateX(-50%); } }
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Heart Explorer · Interactive AR Anatomy</title>
+<meta name="theme-color" content="#07111f">
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+<script src="https://raw.githack.com/AR-js-org/AR.js/3.4.7/aframe/build/aframe-ar.js"></script>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f7f9fc;background:#07111f;color-scheme:dark}*{box-sizing:border-box}body{margin:0;overflow:hidden}.hud{position:fixed;z-index:5;top:0;left:0;right:0;padding:max(12px,env(safe-area-inset-top)) 16px 22px;background:linear-gradient(180deg,rgba(5,12,23,.96),rgba(5,12,23,.78),transparent);pointer-events:none}.brand{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#9db3cb;font-weight:800}.headline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}h1{font-size:clamp(21px,5vw,29px);letter-spacing:-.045em;line-height:1.08;margin:0}.tag{font-size:10px;color:#b8d9ff;border:1px solid #34516d;background:#10243a;padding:6px 9px;border-radius:99px;white-space:nowrap}.sub{font-size:12px;line-height:1.45;color:#c1cedd;margin:7px 0 0;max-width:580px}.bottom{position:fixed;z-index:6;left:10px;right:10px;bottom:max(9px,env(safe-area-inset-bottom));max-height:48vh;overflow:auto;display:grid;gap:8px;padding-bottom:2px}.panel{background:rgba(6,17,31,.94);border:1px solid rgba(151,183,218,.25);border-radius:17px;padding:12px;backdrop-filter:blur(16px);box-shadow:0 12px 38px #0005}.status{display:flex;align-items:center;gap:8px;font-size:12px;color:#d9e6f4;margin-bottom:9px}.dot{width:8px;height:8px;border-radius:50%;background:#efb94f;box-shadow:0 0 0 4px #efb94f20}.dot.ready{background:#52d69a;box-shadow:0 0 0 4px #52d69a20}.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}.button{border:1px solid #36516c;background:#132940;color:#f3f7fc;border-radius:11px;padding:9px 11px;font:600 12px inherit;white-space:nowrap;cursor:pointer}.button.active,.button.primary{background:#d94d62;border-color:#d94d62;color:#fff}.detail{margin-top:10px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start}.detail h2{font-size:15px;margin:0 0 4px}.detail p{font-size:12px;line-height:1.45;color:#bfcede;margin:0}.category{font-size:10px;color:#9fc7f2;border:1px solid #2b4d6d;border-radius:8px;padding:5px 7px}.flow{margin-top:9px;padding:8px 9px;background:#10243a;border-radius:10px;color:#d6e8fb;font-size:11px;line-height:1.45}.flow b{color:#fff}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.hint{text-align:center;color:#a8b8ca;font-size:10px;padding:0 8px}.a-enter-vr,.a-enter-ar{display:none!important}@media(min-width:700px){.bottom{max-width:560px;left:50%;right:auto;width:calc(100% - 24px);transform:translateX(-50%)}}
+</style>
 </head>
 <body>
-  <header class="hud">
-    <div class="topline"><div class="brand">XR Learning Lab · Prototype 01</div><div class="pill">Marker-based AR</div></div>
-    <h1>Human Anatomy: Heart Explorer</h1>
-    <p class="sub">Explore a simplified 3D heart model in your real environment. Point your camera at the Hiro marker.</p>
-  </header>
-
-  <a-scene embedded vr-mode-ui="enabled: false" renderer="logarithmicDepthBuffer: true; colorManagement: true; precision: mediump;" arjs="trackingMethod: best; sourceType: webcam; debugUIEnabled: false; detectionMode: mono; matrixCodeType: 3x3;">
-    <a-assets>
-      <a-mixin id="labelStyle" text="align: center; color: #ffffff; width: 2.6; wrapCount: 24; font: roboto;" />
-    </a-assets>
-    <a-marker preset="hiro" emitevents="true">
-      <a-entity position="0 0.55 0" rotation="0 0 0">
-        <!-- Stylized educational heart: intentionally illustrative, not a medical-accurate model. -->
-        <a-sphere position="-0.12 0.12 0" radius="0.29" scale="0.86 1.05 0.55" color="#c92f4b" material="roughness:0.48; metalness:0.02"></a-sphere>
-        <a-sphere position="0.13 0.12 0" radius="0.29" scale="0.86 1.05 0.55" color="#d94358" material="roughness:0.48; metalness:0.02"></a-sphere>
-        <a-cone position="0  -0.13 0" radius-bottom="0.22" radius-top="0.02" height="0.46" rotation="0 0 180" color="#bd2945" material="roughness:0.5"></a-cone>
-        <a-cylinder position="-0.15 0.48 0" radius="0.065" height="0.35" color="#d65b69" rotation="0 0 -12"></a-cylinder>
-        <a-cylinder position="0.13 0.49 0" radius="0.06" height="0.33" color="#477fc0" rotation="0 0 12"></a-cylinder>
-        <a-cylinder position="0.29 0.36 0" radius="0.045" height="0.25" color="#477fc0" rotation="0 0 35"></a-cylinder>
-        <a-cylinder position="-0.29 0.35 0" radius="0.045" height="0.25" color="#d65b69" rotation="0 0 -35"></a-cylinder>
-        <a-sphere position="0 0.12 0.19" radius="0.035" color="#ffb4bd"></a-sphere>
-        <a-entity animation="property: scale; from: 1 1 1; to: 1.06 1.06 1.06; dur: 650; dir: alternate; loop: true; easing: easeInOutSine">
-          <a-entity position="0 0.02 0"></a-entity>
-        </a-entity>
-        <a-entity position="0 0.92 0" mixin="labelStyle" value="THE HUMAN HEART" text="color: #ffffff; width: 2.4; align: center;" ></a-entity>
-        <a-entity position="0 -0.52 0" text="value: Simplified 3D learning model; align: center; color: #ffe5e8; width: 2.4;" ></a-entity>
-        <a-entity position="-0.52 0.48 0" text="value: Aorta; color: #ffd2d8; width: 1.1; align: right;" ></a-entity>
-        <a-entity position="0.55 0.45 0" text="value: Vena cava; color: #cfe5ff; width: 1.1; align: left;" ></a-entity>
-      </a-entity>
-    </a-marker>
-    <a-entity camera></a-entity>
-  </a-scene>
-
-  <section class="bottom">
-    <div class="panel">
-      <div class="status"><span class="dot" id="markerDot"></span><span id="markerStatus">Waiting for Hiro marker…</span></div>
-      <div class="actions">
-        <button class="primary" id="scanBtn">How to scan</button>
-        <button id="factBtn">Heart fact</button>
-        <button id="resetBtn">Reset</button>
-      </div>
-      <p class="fact" id="factText"><strong>Learning objective:</strong> Identify the heart as the organ that pumps blood through the body.</p>
-    </div>
-    <div class="hint">Use HTTPS · Allow camera access · Keep the full black border in view</div>
-  </section>
-
-  <script>
-    const marker = document.querySelector('a-marker');
-    const dot = document.getElementById('markerDot');
-    const status = document.getElementById('markerStatus');
-    const factText = document.getElementById('factText');
-    const facts = [
-      '<strong>Heart fact:</strong> The heart has four chambers: two atria and two ventricles.',
-      '<strong>Heart fact:</strong> The right side sends blood to the lungs to pick up oxygen.',
-      '<strong>Heart fact:</strong> The left side pumps oxygen-rich blood to the rest of the body.',
-      '<strong>Heart fact:</strong> Valves help keep blood flowing in the correct direction.'
-    ];
-    let factIndex = -1;
-    marker.addEventListener('markerFound', () => { dot.classList.add('ready'); status.textContent = 'Marker detected — explore the heart model'; });
-    marker.addEventListener('markerLost', () => { dot.classList.remove('ready'); status.textContent = 'Marker lost — point the camera at the Hiro marker'; });
-    window.addEventListener('camera-init', () => { status.textContent = 'Camera ready — show the full Hiro marker'; });
-    window.addEventListener('camera-error', (event) => { dot.classList.remove('ready'); status.textContent = 'Camera error — allow camera access and reload'; console.error('AR.js camera error:', event); });
-    window.addEventListener('arjs-video-loaded', () => { status.textContent = 'Camera feed active — looking for Hiro marker'; });
-    document.querySelector('a-scene').addEventListener('renderstart', () => { if (!status.textContent.includes('Camera')) status.textContent = 'AR engine ready — starting camera…'; });
-    document.getElementById('factBtn').addEventListener('click', () => { factIndex = (factIndex + 1) % facts.length; factText.innerHTML = facts[factIndex]; });
-    document.getElementById('scanBtn').addEventListener('click', () => { factText.innerHTML = '<strong>Scanning tip:</strong> Print or display the standard Hiro marker. Hold your phone 15–30 cm away, keep the entire black border visible, avoid glare, and use bright, even lighting. Keep the marker flat and facing the camera.'; });
-    document.getElementById('resetBtn').addEventListener('click', () => { factIndex = -1; factText.innerHTML = '<strong>Learning objective:</strong> Identify the heart as the organ that pumps blood through the body.'; });
-  </script>
-</body>
-</html>
+<header class="hud"><div class="brand">XR Learning Lab · Interactive Prototype</div><div class="headline"><h1>Human Anatomy: Heart Explorer</h1><span class="tag">Marker-based AR</span></div><p class="sub">Explore the heart, select anatomical structures, and follow the path of blood through the body.</p></header>
+<a-scene embedded vr-mode-ui="enabled:false" renderer="logarithmicDepthBuffer:true;colorManagement:true;precision:mediump" arjs="trackingMethod:best;sourceType:webcam;debugUIEnabled:false;detectionMode:mono;matrixCodeType:3x3">
+<a-marker preset="hiro" emitevents="true">
+<a-entity id="heartRig" position="0 0.55 0" rotation="0 0 0">
+<!-- stylized heart silhouette -->
+<a-sphere position="-.13 .03 0" radius=".31" scale=".95 1.02 .58" color="#9f1837" material="roughness:.42"></a-sphere>
+<a-sphere position=".13 .03 0" radius=".31" scale=".95 1.02 .58" color="#c52d4b" material="roughness:.42"></a-sphere>
+<a-cone position="0 -.25 0" radius-bottom=".24" radius-top=".015" height=".47" rotation="0 0 180" color="#a91e3c"></a-cone>
+<!-- upper vessels -->
+<a-cylinder position="-.18 .48 0" radius=".065" height=".40" rotation="0 0 -10" color="#bd344d"></a-cylinder>
+<a-cylinder position=".16 .48 0" radius=".060" height=".40" rotation="0 0 12" color="#377fc0"></a-cylinder>
+<a-cylinder position=".34 .30 0" radius=".045" height=".31" rotation="0 0 48" color="#3675b5"></a-cylinder>
+<a-cylinder position="-.35 .30 0" radius=".045" height=".31" rotation="0 0 -48" color="#c34b60"></a-cylinder>
+<!-- anterior chamber overlays -->
+<a-sphere position="-.15 .02 .172" radius=".155" scale=".86 .92 .35" color="#bd4058" material="opacity:.96;roughness:.5"></a-sphere>
+<a-sphere position=".15 .02 .172" radius=".155" scale=".86 .92 .35" color="#d34c60" material="opacity:.96;roughness:.5"></a-sphere>
+<a-sphere position="-.15 -.25 .16" radius=".145" scale=".9 .82 .38" color="#a92b49"></a-sphere>
+<a-sphere position=".15 -.25 .16" radius=".145" scale=".9 .82 .38" color="#c43b52"></a-sphere>
+<!-- septum -->
+<a-box position="0 -.12 .225" width=".018" height=".43" depth=".018" color="#f4a0aa"></a-box>
+<!-- valve markers -->
+<a-sphere position="-.15 -.10 .30" radius=".025" color="#f5c4a5"></a-sphere><a-sphere position=".15 -.10 .30" radius=".025" color="#f5c4a5"></a-sphere>
+<!-- labels -->
+<a-entity position="0 .93 0" text="value: HUMAN HEART;align:center;color:#ffffff;width:2.2;wrapCount:22" ></a-entity>
+<a-entity position="-.56 .05 .18" text="value: RIGHT SIDE;align:right;color:#d7eaff;width:1.1" ></a-entity>
+<a-entity position=".56 .05 .18" text="value: LEFT SIDE;align:left;color:#ffe0e5;width:1.1" ></a-entity>
+<a-entity animation="property:scale;from:1 1 1;to:1.025 1.025 1.025;dur:900;dir:alternate;loop:true;easing:easeInOutSine"></a-entity>
+</a-entity>
+</a-marker><a-entity camera></a-entity></a-scene>
+<section class="bottom"><div class="panel"><div class="status"><span class="dot" id="dot"></span><span id="status">Waiting for Hiro marker…</span></div><div class="tabs" id="parts"></div><div class="detail"><div><h2 id="partTitle">Explore the heart</h2><p id="partBody">Select a structure below to learn what it does. Keep the full Hiro marker visible to maintain the AR model.</p></div><span class="category" id="partType">OVERVIEW</span></div><div class="flow" id="flow"><b>Blood flow:</b> Body → right atrium → right ventricle → lungs → left atrium → left ventricle → body.</div><div class="actions"><button class="button primary" id="guide">Guided tour</button><button class="button" id="fact">Heart fact</button><button class="button" id="reset">Reset view</button></div></div><div class="hint">Tip: use a bright, even light and keep the complete black border of the Hiro marker in view.</div></section>
+<script>
+const marker=document.querySelector('a-marker'),dot=document.getElementById('dot'),statusEl=document.getElementById('status');
+const parts=[
+{name:'Overview',type:'OVERVIEW',body:'The heart is a muscular organ that circulates blood. It has four chambers and a one-way valve system that keeps blood moving in the correct direction.',flow:'<b>Blood flow:</b> Body → right atrium → right ventricle → lungs → left atrium → left ventricle → body.'},
+{name:'Right atrium',type:'CHAMBER',body:'The right atrium receives oxygen-poor blood returning from the body through the superior and inferior vena cava. It passes the blood through the tricuspid valve.',flow:'<b>Direction:</b> Vena cava → right atrium → tricuspid valve.'},
+{name:'Right ventricle',type:'CHAMBER',body:'The right ventricle is the lower-right pumping chamber. It sends oxygen-poor blood through the pulmonary valve and pulmonary artery to the lungs.',flow:'<b>Direction:</b> Right atrium → right ventricle → pulmonary artery → lungs.'},
+{name:'Left atrium',type:'CHAMBER',body:'The left atrium receives oxygen-rich blood from the lungs through the pulmonary veins. Blood then passes through the mitral valve into the left ventricle.',flow:'<b>Direction:</b> Pulmonary veins → left atrium → mitral valve.'},
+{name:'Left ventricle',type:'CHAMBER',body:'The left ventricle has a thick muscular wall. It pumps oxygen-rich blood through the aortic valve into the aorta and out to the body.',flow:'<b>Direction:</b> Left atrium → left ventricle → aorta → body.'},
+{name:'Aorta',type:'ARTERY',body:'The aorta is the body’s largest artery. It carries oxygen-rich blood away from the left ventricle and distributes it to the body.',flow:'<b>Direction:</b> Left ventricle → aorta → body.'},
+{name:'Vena cava',type:'VEIN',body:'The superior and inferior vena cava are the large veins that return oxygen-poor blood from the upper and lower body to the right atrium.',flow:'<b>Direction:</b> Body → vena cava → right atrium.'},
+{name:'Pulmonary vessels',type:'VESSELS',body:'Pulmonary arteries carry oxygen-poor blood from the right ventricle to the lungs. Pulmonary veins return oxygen-rich blood from the lungs to the left atrium.',flow:'<b>Direction:</b> Right ventricle → lungs → left atrium.'}
+];
+let current=0,tourTimer=null;const partsEl=document.getElementById('parts');
+parts.forEach((p,i)=>{const b=document.createElement('button');b.className='button'+(i===0?' active':'');b.textContent=p.name;b.addEventListener('click',()=>showPart(i));partsEl.appendChild(b)});
+function showPart(i){current=i;const p=parts[i];document.getElementById('partTitle').textContent=p.name;document.getElementById('partBody').textContent=p.body;document.getElementById('partType').textContent=p.type;document.getElementById('flow').innerHTML=p.flow;[...partsEl.children].forEach((b,j)=>b.classList.toggle('active',i===j));}
+marker.addEventListener('markerFound',()=>{dot.classList.add('ready');statusEl.textContent='Marker detected — choose a heart structure below';});marker.addEventListener('markerLost',()=>{dot.classList.remove('ready');statusEl.textContent='Marker lost — bring the Hiro marker back into view';});window.addEventListener('camera-init',()=>statusEl.textContent='Camera ready — show the Hiro marker');window.addEventListener('arjs-video-loaded',()=>statusEl.textContent='Camera active — looking for Hiro marker');window.addEventListener('camera-error',()=>statusEl.textContent='Camera error — check browser camera permission and reload');
+document.getElementById('guide').addEventListener('click',()=>{if(tourTimer){clearInterval(tourTimer);tourTimer=null;this.textContent='Guided tour';return}let i=1;showPart(i);const btn=document.getElementById('guide');btn.textContent='Stop tour';tourTimer=setInterval(()=>{i++;if(i>=parts.length){clearInterval(tourTimer);tourTimer=null;btn.textContent='Guided tour';showPart(0)}else showPart(i)},3500)});
+const facts=['The heart beats around 100,000 times a day in many adults.','The right side of the heart sends blood to the lungs.','The left ventricle has a thick wall because it pumps blood around the body.','Heart valves help prevent blood from flowing backwards.'];let factIndex=0;document.getElementById('fact').addEventListener('click',()=>{document.getElementById('partTitle').textContent='Did you know?';document.getElementById('partBody').textContent=facts[factIndex++%facts.length];document.getElementById('partType').textContent='HEART FACT';document.getElementById('flow').innerHTML='<b>Learning tip:</b> Select any structure to return to the anatomy guide.'});document.getElementById('reset').addEventListener('click',()=>{if(tourTimer){clearInterval(tourTimer);tourTimer=null;document.getElementById('guide').textContent='Guided tour'}showPart(0)});showPart(0);
+</script></body></html>
