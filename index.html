@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>AR Solar System Explorer</title>
+<title>AR Solar System Explorer · Fixed</title>
 <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
 <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/aframe/build/aframe-ar.js"></script>
 <style>
@@ -14,12 +14,12 @@ a-scene{position:fixed!important;inset:0;z-index:0}
 .brand{background:rgba(5,12,27,.76);border:1px solid var(--line);border-radius:15px;padding:10px 13px;backdrop-filter:blur(14px)}
 .brand strong{display:block;font-size:13px;letter-spacing:.12em}.brand small{color:var(--muted);font-size:10px}
 .pill{font-size:10px;color:#b9d7ff;border:1px solid #41628c;background:#0a1a31;padding:7px 10px;border-radius:99px}
-#bottom{position:fixed;z-index:6;left:12px;right:12px;bottom:12px;display:grid;gap:9px}
+#bottom{position:fixed;z-index:6;left:12px;right:12px;bottom:12px;display:grid;gap:9px}#bottom.collapsed{gap:0}#bottom.collapsed #planetbar,#bottom.collapsed .panelBody,#bottom.collapsed #hint{display:none}#bottom.collapsed #panel{padding:10px 12px;border-radius:16px}#bottom.collapsed #planetName{font-size:14px}#bottom.collapsed #planetType{display:none}
 #planetbar{display:flex;gap:7px;overflow-x:auto;padding:3px 2px 7px;scrollbar-width:none}
 .planetBtn{flex:0 0 auto;border:1px solid var(--line);border-radius:99px;background:rgba(6,15,31,.88);color:#dbe7ff;padding:9px 12px;font-size:11px}
 .planetBtn.active{background:#dceaff;color:#071326;border-color:#dceaff}
 #panel{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:14px;backdrop-filter:blur(18px);box-shadow:0 14px 50px #0007}
-.panelHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.panelHead{display:flex;align-items:center;justify-content:space-between;gap:12px}.headInfo{min-width:0;flex:1}.collapseBtn{width:34px;height:34px;flex:none;border:1px solid #385477;background:#122746;color:#eaf2ff;border-radius:10px;font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer}.collapseBtn:focus-visible{outline:2px solid #dceaff;outline-offset:2px}
 #planetName{font-size:19px;font-weight:750;letter-spacing:-.03em}
 #planetType{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-top:3px}
 #description{font-size:12px;line-height:1.5;color:#c4d1e8;margin:9px 0 10px}
@@ -38,36 +38,68 @@ a-scene{position:fixed!important;inset:0;z-index:0}
 <div id="bottom">
  <div id="planetbar"></div>
  <section id="panel">
-  <div class="panelHead"><div><div id="planetName">The Sun</div><div id="planetType">G-type main-sequence star</div></div><div class="pill" id="order">STAR</div></div>
-  <p id="description">The star at the centre of our solar system. Select a planet to explore its surface, orbit and key facts.</p>
-  <div class="stats">
-   <div class="stat"><b id="stat1">5,500°C</b><span>Surface temp.</span></div>
-   <div class="stat"><b id="stat2">1.39M km</b><span>Diameter</span></div>
-   <div class="stat"><b id="stat3">4.6B years</b><span>Age</span></div>
-   <div class="stat"><b id="stat4">Star</b><span>Class</span></div>
+  <div class="panelHead"><div class="headInfo"><div id="planetName">The Sun</div><div id="planetType">G-type main-sequence star</div></div><div class="pill" id="order">STAR</div><button class="collapseBtn" id="panelToggle" type="button" aria-label="Minimize information panel" aria-expanded="true" title="Minimize panel">⌄</button></div>
+  <div class="panelBody" id="panelBody">
+   <p id="description">The star at the centre of our solar system. Select a planet to explore its surface, orbit and key facts.</p>
+   <div class="stats">
+    <div class="stat"><b id="stat1">5,500°C</b><span>Surface temp.</span></div>
+    <div class="stat"><b id="stat2">1.39M km</b><span>Diameter</span></div>
+    <div class="stat"><b id="stat3">4.6B years</b><span>Age</span></div>
+    <div class="stat"><b id="stat4">Star</b><span>Class</span></div>
+   </div>
+   <div class="actions"><button class="action primary" id="focus">Focus object</button><button class="action" id="reset">Show Sun</button><button class="action" id="spin">Pause rotation</button></div>
   </div>
-  <div class="actions"><button class="action primary" id="focus">Focus object</button><button class="action" id="reset">Show Sun</button><button class="action" id="spin">Pause rotation</button></div>
  </section>
  <div id="hint">Point your camera at the Hiro marker · Tap a planet or use the selector</div>
 </div>
 
 <a-scene embedded vr-mode-ui="enabled:false" renderer="antialias:true; colorManagement:true; physicallyCorrectLights:true" arjs="sourceType:webcam; trackingMethod:best; debugUIEnabled:false">
  <a-assets timeout="20000">
-  <img id="sunTex" crossorigin="anonymous" src="https://www.solarsystemscope.com/textures/download/2k_sun.jpg">
-  <img id="mercuryTex" crossorigin="anonymous" src="https://www.solarsystemscope.com/textures/download/2k_mercury.jpg">
-  <img id="venusTex" crossorigin="anonymous" src="https://www.solarsystemscope.com/textures/download/2k_venus_surface.jpg">
-  <img id="earthTex" crossorigin="anonymous" src="https://www.solarsystemscope.com/textures/download/2k_earth_daymap.jpg">
-  <img id="marsTex" crossorigin="anonymous" src="https://www.solarsystemscope.com/textures/download/2k_mars.jpg">
-  <img id="jupiterTex" crossorigin="anonymous" src="https://www.solarsystemscope.com/textures/download/2k_jupiter.jpg">
-  <img id="saturnTex" crossorigin="anonymous" src="https://www.solarsystemscope.com/textures/download/2k_saturn.jpg">
-  <img id="uranusTex" crossorigin="anonymous" src="https://www.solarsystemscope.com/textures/download/2k_uranus.jpg">
-  <img id="neptuneTex" crossorigin="anonymous" src="https://www.solarsystemscope.com/textures/download/2k_neptune.jpg">
+  <canvas id="sunTex" width="1024" height="512"></canvas>
+  <canvas id="mercuryTex" width="1024" height="512"></canvas>
+  <canvas id="venusTex" width="1024" height="512"></canvas>
+  <canvas id="earthTex" width="1024" height="512"></canvas>
+  <canvas id="marsTex" width="1024" height="512"></canvas>
+  <canvas id="jupiterTex" width="1024" height="512"></canvas>
+  <canvas id="saturnTex" width="1024" height="512"></canvas>
+  <canvas id="uranusTex" width="1024" height="512"></canvas>
+  <canvas id="neptuneTex" width="1024" height="512"></canvas>
   <a-asset-item id="plutoModelAsset" src="assets/pluto-five-moons.glb"></a-asset-item>
  </a-assets>
- <a-entity light="type:ambient;intensity:1.05"></a-entity>
- <a-entity light="type:point;intensity:2.4;distance:30;decay:1" position="0 1 0"></a-entity>
+ <script>
+ // Self-contained procedural equirectangular maps: no external image host required.
+ (function(){
+  const palettes={
+   sun:['#ffcf63','#f78b24','#fff0a8'], mercury:['#a99d8b','#655d55','#d2c4ad'],
+   venus:['#e7bd78','#a96e36','#f5dba1'], earth:['#1766a5','#1c8b59','#d7dce0'],
+   mars:['#b64e2c','#71321f','#e28a55'], jupiter:['#d8b58b','#8b5b3c','#f0d9b5'],
+   saturn:['#d9c49a','#9c8057','#f2dfb6'], uranus:['#75c9d0','#3c899c','#b5e8e8'],
+   neptune:['#2763c5','#102d78','#5a9ae9']
+  };
+  function paint(id,key){
+   const c=document.getElementById(id),x=c.getContext('2d'),w=c.width,h=c.height,p=palettes[key];
+   const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,p[2]);g.addColorStop(.22,p[0]);g.addColorStop(.55,p[1]);g.addColorStop(.82,p[0]);g.addColorStop(1,p[2]);x.fillStyle=g;x.fillRect(0,0,w,h);
+   if(key==='earth'){
+    x.fillStyle='#277b4d';
+    [[.12,.30,.10,.16],[.25,.48,.12,.19],[.48,.29,.15,.13],[.57,.60,.12,.16],[.78,.35,.13,.18],[.88,.66,.08,.10]].forEach(([a,b,rx,ry])=>{x.beginPath();x.ellipse(a*w,b*h,rx*w,ry*h,Math.random()*.5,0,Math.PI*2);x.fill()});
+    x.fillStyle='rgba(240,248,255,.8)';for(let i=0;i<75;i++){let xx=Math.random()*w,yy=Math.random()*h;x.beginPath();x.ellipse(xx,yy,20+Math.random()*70,3+Math.random()*9,Math.random(),0,Math.PI*2);x.fill()}
+   } else if(['jupiter','saturn','uranus','neptune'].includes(key)){
+    for(let i=0;i<18;i++){x.fillStyle=i%2?'rgba(255,245,220,.25)':'rgba(55,35,25,.17)';x.fillRect(0,i*h/18,w,h/36)}
+    if(key==='jupiter'){x.fillStyle='#a64e35';x.beginPath();x.ellipse(w*.72,h*.59,65,27,-.1,0,Math.PI*2);x.fill()}
+   } else {
+    for(let i=0;i<260;i++){const xx=Math.random()*w,yy=Math.random()*h,r=2+Math.random()*15;x.fillStyle=i%2?'rgba(35,20,12,.13)':'rgba(255,230,190,.18)';x.beginPath();x.arc(xx,yy,r,0,Math.PI*2);x.fill()}
+   }
+   // Subtle longitude/latitude detail gives the maps visible surface variation.
+   x.strokeStyle='rgba(255,255,255,.08)';x.lineWidth=2;
+   for(let j=1;j<6;j++){x.beginPath();x.ellipse(w/2,h/2,w*.48,h*j/12,0,0,Math.PI*2);x.stroke()}
+  }
+  Object.keys(palettes).forEach(k=>paint(k+'Tex',k));
+ })();
+ </script>
+ <a-entity light="type:ambient;intensity:1.6"></a-entity>
+ <a-entity light="type:directional;intensity:1.8" position="-1 3 2"></a-entity>
  <a-marker id="hiro" preset="hiro" smooth="true" smoothCount="8" smoothTolerance=".01" smoothThreshold="2">
-  <a-entity id="solar" position="0 .15 0">
+  <a-entity id="solar" position="0 .12 0" scale=".34 .34 .34">
    <a-sphere id="sun" class="orb" data-name="Sun" radius=".31" position="0 .32 0" material="src:#sunTex;emissive:#ff9a32;emissiveIntensity:.65;roughness:1" animation="property:rotation;to:0 360 0;loop:true;dur:45000;easing:linear"></a-sphere>
    <a-sphere radius=".34" position="0 .32 0" material="color:#ff9c36;transparent:true;opacity:.10;shader:flat"></a-sphere>
    <a-entity id="planetGroup">
@@ -82,7 +114,7 @@ a-scene{position:fixed!important;inset:0;z-index:0}
     <a-sphere class="orb" data-name="Neptune" radius=".115" position="3.25 .32 0" material="src:#neptuneTex;roughness:1" animation="property:rotation;to:0 360 0;loop:true;dur:15000;easing:linear"></a-sphere>
    </a-entity>
    <a-entity id="orbitLines"></a-entity>
-   <a-entity id="plutoSystem" visible="false" position="0 .45 0" scale=".12 .12 .12" gltf-model="#plutoModelAsset" rotation="0 0 0"></a-entity>
+   <a-entity id="plutoSystem" visible="false" position="0 .45 0" scale=".35 .35 .35" gltf-model="#plutoModelAsset" rotation="0 0 0"></a-entity>
    <a-plane rotation="-90 0 0" position="0 .01 0" width="7.2" height="4.4" material="color:#08152a;opacity:.0;transparent:true"></a-plane>
   </a-entity>
  </a-marker>
@@ -103,12 +135,20 @@ const facts={
 "Neptune":{type:"Ice giant",order:"08 / 08",desc:"A distant, cold world with supersonic winds and dynamic storms. It takes nearly 165 Earth years to complete one orbit around the Sun.",stats:["−200°C avg.","49,244 km","164.8 years","Ice giant"]},
 "Pluto System":{type:"Dwarf planet + five moons",order:"DWARF PLANET",desc:"Explore Pluto and its five known moons: Charon, Styx, Nix, Kerberos and Hydra. This detailed imported 3D model shows the small system together. Pluto is classified as a dwarf planet, not one of the eight major planets.",stats:["−232°C avg.","2,377 km","248 years","Dwarf planet"]}
 };
+const bottomPanel=document.getElementById('bottom'),panelToggle=document.getElementById('panelToggle');
+panelToggle.addEventListener('click',()=>{
+ const isCollapsed=bottomPanel.classList.toggle('collapsed');
+ panelToggle.textContent=isCollapsed?'⌃':'⌄';
+ panelToggle.setAttribute('aria-expanded',String(!isCollapsed));
+ panelToggle.setAttribute('aria-label',isCollapsed?'Expand information panel':'Minimize information panel');
+ panelToggle.title=isCollapsed?'Expand panel':'Minimize panel';
+});
 const names=Object.keys(facts),bar=document.getElementById('planetbar');let selected='Sun',paused=false;
 names.forEach(n=>{const b=document.createElement('button');b.className='planetBtn'+(n==='Sun'?' active':'');b.textContent=n;b.onclick=()=>select(n);bar.appendChild(b)});
 function select(n){selected=n;const plutoMode=n==="Pluto System";document.getElementById("planetGroup").setAttribute("visible",!plutoMode);document.getElementById("sun").setAttribute("visible",!plutoMode);document.getElementById("plutoSystem").setAttribute("visible",plutoMode);const f=facts[n];document.getElementById('planetName').textContent=n;document.getElementById('planetType').textContent=f.type;document.getElementById('order').textContent=f.order;document.getElementById('description').textContent=f.desc;['stat1','stat2','stat3','stat4'].forEach((id,i)=>document.getElementById(id).textContent=f.stats[i]);document.querySelectorAll('.planetBtn').forEach(b=>b.classList.toggle('active',b.textContent===n));}
 document.querySelectorAll('.orb').forEach(o=>o.addEventListener('click',()=>select(o.dataset.name)));
 document.getElementById('reset').onclick=()=>select('Sun');
-document.getElementById('focus').onclick=()=>{const target=selected==="Pluto System"?document.getElementById("plutoSystem"):document.querySelector('.orb[data-name="'+selected+'"]');if(target){target.setAttribute('scale',selected==="Pluto System"?".14 .14 .14":"1.25 1.25 1.25");setTimeout(()=>target.setAttribute('scale',selected==="Pluto System"?".12 .12 .12":"1 1 1"),650)}};
+document.getElementById('focus').onclick=()=>{const target=selected==="Pluto System"?document.getElementById("plutoSystem"):document.querySelector('.orb[data-name="'+selected+'"]');if(target){target.setAttribute('scale',selected==="Pluto System"?".40 .40 .40":"1.25 1.25 1.25");setTimeout(()=>target.setAttribute('scale',selected==="Pluto System"?".35 .35 .35":"1 1 1"),650)}};
 document.getElementById('spin').onclick=()=>{paused=!paused;document.querySelectorAll('[animation]').forEach(e=>e.pauseAnimations? (paused?e.pauseAnimations():e.play()):null);document.getElementById('spin').textContent=paused?'Resume rotation':'Pause rotation'};
 const marker=document.getElementById('hiro');document.getElementById("plutoSystem").addEventListener("model-loaded",()=>{document.getElementById("hint").textContent="Pluto model loaded · Explore Pluto and its five moons"});document.getElementById("plutoSystem").addEventListener("model-error",()=>{document.getElementById("hint").textContent="Pluto model could not load · Check that assets/pluto-five-moons.glb was uploaded"});marker.addEventListener('markerFound',()=>document.getElementById('status').textContent='● HIRO MARKER FOUND');marker.addEventListener('markerLost',()=>document.getElementById('status').textContent='● FINDING HIRO MARKER');
 </script>
