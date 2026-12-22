@@ -62,6 +62,7 @@ a-scene{position:fixed!important;inset:0;z-index:0}
   <img id="saturnTex" crossorigin="anonymous" src="https://www.solarsystemscope.com/textures/download/2k_saturn.jpg">
   <img id="uranusTex" crossorigin="anonymous" src="https://www.solarsystemscope.com/textures/download/2k_uranus.jpg">
   <img id="neptuneTex" crossorigin="anonymous" src="https://www.solarsystemscope.com/textures/download/2k_neptune.jpg">
+  <a-asset-item id="plutoModelAsset" src="assets/pluto-five-moons.glb"></a-asset-item>
  </a-assets>
  <a-entity light="type:ambient;intensity:1.05"></a-entity>
  <a-entity light="type:point;intensity:2.4;distance:30;decay:1" position="0 1 0"></a-entity>
@@ -81,6 +82,7 @@ a-scene{position:fixed!important;inset:0;z-index:0}
     <a-sphere class="orb" data-name="Neptune" radius=".115" position="3.25 .32 0" material="src:#neptuneTex;roughness:1" animation="property:rotation;to:0 360 0;loop:true;dur:15000;easing:linear"></a-sphere>
    </a-entity>
    <a-entity id="orbitLines"></a-entity>
+   <a-entity id="plutoSystem" visible="false" position="0 .45 0" scale=".12 .12 .12" gltf-model="#plutoModelAsset" rotation="0 0 0"></a-entity>
    <a-plane rotation="-90 0 0" position="0 .01 0" width="7.2" height="4.4" material="color:#08152a;opacity:.0;transparent:true"></a-plane>
   </a-entity>
  </a-marker>
@@ -98,15 +100,16 @@ const facts={
 "Jupiter":{type:"Gas giant",order:"05 / 08",desc:"The largest planet, with turbulent cloud bands and the long-lived Great Red Spot. Jupiter's strong magnetic field and many moons form a complex system.",stats:["−110°C clouds","139,820 km","11.86 years","Gas giant"]},
 "Saturn":{type:"Gas giant",order:"06 / 08",desc:"A gas giant surrounded by spectacular rings made mostly of water ice. Its moon Titan has lakes of liquid methane and ethane.",stats:["−140°C clouds","116,460 km","29.4 years","Gas giant"]},
 "Uranus":{type:"Ice giant",order:"07 / 08",desc:"An ice giant that rotates on its side, likely following an ancient collision. Its blue-green colour comes from methane in the atmosphere.",stats:["−195°C avg.","50,724 km","84 years","Ice giant"]},
-"Neptune":{type:"Ice giant",order:"08 / 08",desc:"A distant, cold world with supersonic winds and dynamic storms. It takes nearly 165 Earth years to complete one orbit around the Sun.",stats:["−200°C avg.","49,244 km","164.8 years","Ice giant"]}
+"Neptune":{type:"Ice giant",order:"08 / 08",desc:"A distant, cold world with supersonic winds and dynamic storms. It takes nearly 165 Earth years to complete one orbit around the Sun.",stats:["−200°C avg.","49,244 km","164.8 years","Ice giant"]},
+"Pluto System":{type:"Dwarf planet + five moons",order:"DWARF PLANET",desc:"Explore Pluto and its five known moons: Charon, Styx, Nix, Kerberos and Hydra. This detailed imported 3D model shows the small system together. Pluto is classified as a dwarf planet, not one of the eight major planets.",stats:["−232°C avg.","2,377 km","248 years","Dwarf planet"]}
 };
 const names=Object.keys(facts),bar=document.getElementById('planetbar');let selected='Sun',paused=false;
 names.forEach(n=>{const b=document.createElement('button');b.className='planetBtn'+(n==='Sun'?' active':'');b.textContent=n;b.onclick=()=>select(n);bar.appendChild(b)});
-function select(n){selected=n;const f=facts[n];document.getElementById('planetName').textContent=n;document.getElementById('planetType').textContent=f.type;document.getElementById('order').textContent=f.order;document.getElementById('description').textContent=f.desc;['stat1','stat2','stat3','stat4'].forEach((id,i)=>document.getElementById(id).textContent=f.stats[i]);document.querySelectorAll('.planetBtn').forEach(b=>b.classList.toggle('active',b.textContent===n));}
+function select(n){selected=n;const plutoMode=n==="Pluto System";document.getElementById("planetGroup").setAttribute("visible",!plutoMode);document.getElementById("sun").setAttribute("visible",!plutoMode);document.getElementById("plutoSystem").setAttribute("visible",plutoMode);const f=facts[n];document.getElementById('planetName').textContent=n;document.getElementById('planetType').textContent=f.type;document.getElementById('order').textContent=f.order;document.getElementById('description').textContent=f.desc;['stat1','stat2','stat3','stat4'].forEach((id,i)=>document.getElementById(id).textContent=f.stats[i]);document.querySelectorAll('.planetBtn').forEach(b=>b.classList.toggle('active',b.textContent===n));}
 document.querySelectorAll('.orb').forEach(o=>o.addEventListener('click',()=>select(o.dataset.name)));
 document.getElementById('reset').onclick=()=>select('Sun');
-document.getElementById('focus').onclick=()=>{const target=document.querySelector('.orb[data-name="'+selected+'"]');if(target){target.setAttribute('scale','1.25 1.25 1.25');setTimeout(()=>target.setAttribute('scale','1 1 1'),650)}};
+document.getElementById('focus').onclick=()=>{const target=selected==="Pluto System"?document.getElementById("plutoSystem"):document.querySelector('.orb[data-name="'+selected+'"]');if(target){target.setAttribute('scale',selected==="Pluto System"?".14 .14 .14":"1.25 1.25 1.25");setTimeout(()=>target.setAttribute('scale',selected==="Pluto System"?".12 .12 .12":"1 1 1"),650)}};
 document.getElementById('spin').onclick=()=>{paused=!paused;document.querySelectorAll('[animation]').forEach(e=>e.pauseAnimations? (paused?e.pauseAnimations():e.play()):null);document.getElementById('spin').textContent=paused?'Resume rotation':'Pause rotation'};
-const marker=document.getElementById('hiro');marker.addEventListener('markerFound',()=>document.getElementById('status').textContent='● HIRO MARKER FOUND');marker.addEventListener('markerLost',()=>document.getElementById('status').textContent='● FINDING HIRO MARKER');
+const marker=document.getElementById('hiro');document.getElementById("plutoSystem").addEventListener("model-loaded",()=>{document.getElementById("hint").textContent="Pluto model loaded · Explore Pluto and its five moons"});document.getElementById("plutoSystem").addEventListener("model-error",()=>{document.getElementById("hint").textContent="Pluto model could not load · Check that assets/pluto-five-moons.glb was uploaded"});marker.addEventListener('markerFound',()=>document.getElementById('status').textContent='● HIRO MARKER FOUND');marker.addEventListener('markerLost',()=>document.getElementById('status').textContent='● FINDING HIRO MARKER');
 </script>
 </body></html>
