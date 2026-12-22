@@ -1,69 +1,112 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>AR Solar System Explorer</title>
 <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
 <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/aframe/build/aframe-ar.js"></script>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:#050b18;color:#f4f7ff}a-scene{position:fixed!important;inset:0;z-index:1}.top{position:fixed;z-index:5;top:12px;left:14px;right:14px;pointer-events:none}.eyebrow{font-size:10px;letter-spacing:2px;color:#9fb4d4;font-weight:800}.heading{font-size:clamp(22px,5vw,34px);font-weight:800;margin:6px 0 3px}.sub{font-size:12px;color:#c0cbe0;max-width:560px;line-height:1.4}.pill{position:absolute;right:0;top:0;border:1px solid #426184;background:#10233b;padding:7px 10px;border-radius:20px;font-size:10px;color:#cfe4ff}.panel{position:fixed;z-index:6;left:12px;right:12px;bottom:12px;max-width:650px;margin:auto;background:rgba(5,15,29,.94);border:1px solid rgba(133,167,207,.38);border-radius:20px;padding:13px;box-shadow:0 12px 40px #0008;backdrop-filter:blur(12px)}.status{font-size:12px;color:#dce8f8;margin-bottom:10px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#f6bd4b;margin-right:7px}.buttons{display:flex;gap:7px;flex-wrap:wrap}.btn{border:1px solid #405b7b;background:#142b45;color:#f4f7ff;border-radius:12px;padding:10px 13px;font-size:12px;font-weight:650}.btn.primary{background:#526ee8;border-color:#7187ff}.info{font-size:12px;color:#d1dced;line-height:1.5;margin-top:10px;min-height:37px}.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}.metric{background:#10243b;border:1px solid #294361;border-radius:10px;padding:8px}.metric b{display:block;font-size:11px;color:#fff}.metric span{font-size:9px;color:#9fb4d4}.planet-hero{display:flex;align-items:center;gap:10px;margin-bottom:7px}.planet-orb{width:34px;height:34px;border-radius:50%;box-shadow:inset -8px -4px 12px #0008,0 0 18px #ffffff22;flex:none}.selected{outline:2px solid #fff;outline-offset:3px}.info strong{color:#fff}.hint{position:fixed;z-index:5;bottom:2px;left:0;right:0;text-align:center;font-size:10px;color:#b9c6d8;pointer-events:none}.planet-list{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px}.planet-list .btn{white-space:nowrap;padding:8px 10px}.btn.active{background:#38558c;border-color:#9ab8ed}.small{font-size:10px;color:#9fb0c8;margin-top:7px}@media(min-width:700px){.panel{left:24px;right:auto;bottom:22px;width:420px}.top{left:24px;right:24px;top:20px}}
+:root{--bg:#050914;--panel:rgba(7,15,31,.92);--line:rgba(148,184,255,.18);--muted:#9aabc8;--white:#f4f7ff;--accent:#82b5ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden}
+a-scene{position:fixed!important;inset:0;z-index:0}
+#top{position:fixed;z-index:5;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.brand{background:rgba(5,12,27,.76);border:1px solid var(--line);border-radius:15px;padding:10px 13px;backdrop-filter:blur(14px)}
+.brand strong{display:block;font-size:13px;letter-spacing:.12em}.brand small{color:var(--muted);font-size:10px}
+.pill{font-size:10px;color:#b9d7ff;border:1px solid #41628c;background:#0a1a31;padding:7px 10px;border-radius:99px}
+#bottom{position:fixed;z-index:6;left:12px;right:12px;bottom:12px;display:grid;gap:9px}
+#planetbar{display:flex;gap:7px;overflow-x:auto;padding:3px 2px 7px;scrollbar-width:none}
+.planetBtn{flex:0 0 auto;border:1px solid var(--line);border-radius:99px;background:rgba(6,15,31,.88);color:#dbe7ff;padding:9px 12px;font-size:11px}
+.planetBtn.active{background:#dceaff;color:#071326;border-color:#dceaff}
+#panel{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:14px;backdrop-filter:blur(18px);box-shadow:0 14px 50px #0007}
+.panelHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#planetName{font-size:19px;font-weight:750;letter-spacing:-.03em}
+#planetType{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-top:3px}
+#description{font-size:12px;line-height:1.5;color:#c4d1e8;margin:9px 0 10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stat{border:1px solid var(--line);background:#0b1830;border-radius:11px;padding:8px 7px;min-width:0}
+.stat b{display:block;font-size:11px;white-space:nowrap}.stat span{display:block;color:var(--muted);font-size:8px;margin-top:3px;text-transform:uppercase;letter-spacing:.07em}
+.actions{display:flex;gap:7px;margin-top:10px}
+.action{border:1px solid var(--line);background:#122746;color:#eaf2ff;border-radius:10px;padding:9px 12px;font-size:11px}
+.action.primary{background:#dceaff;color:#08152a;border-color:#dceaff;font-weight:700}
+#hint{font-size:10px;color:#b7c7df;text-align:center;text-shadow:0 2px 10px #000}
+@media(min-width:700px){#bottom{max-width:520px;left:18px;bottom:18px}#top{left:18px;right:18px;top:18px}.stats{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
-<header class="top"><div class="eyebrow">XR LEARNING LAB · PROTOTYPE 02</div><div class="pill">MARKER-BASED AR</div><div class="heading">AR Solar System Explorer</div><div class="sub">Bring the solar system into your space. Scan the Hiro marker, then select a planet to explore.</div></header>
-<div class="panel"><div class="status" id="status"><span class="dot"></span>Starting camera — allow access when prompted</div><div class="buttons"><button class="btn primary" id="tour">Start guided tour</button><button class="btn" id="facts">Solar system fact</button><button class="btn" id="reset">Reset view</button></div><div class="planet-list" id="planetList"></div><div class="info" id="info"><strong>Choose a planet:</strong> Tap a planet in the AR scene or select its name below to open its explorer card, facts and orbital data.</div><div class="small">Keep the complete Hiro marker visible · Good lighting improves tracking · Use HTTPS</div></div>
-<a-scene embedded vr-mode-ui="enabled:false" renderer="antialias:true; alpha:true; colorManagement:true" arjs="sourceType:webcam; trackingMethod:best; debugUIEnabled:false; detectionMode: mono; patternRatio:0.5" device-orientation-permission-ui="enabled:false">
-<a-assets>
- <a-mixin id="planetMat" material="roughness:0.8; metalness:0.05"></a-mixin>
-</a-assets>
-<a-marker preset="hiro" id="hiroMarker">
- <a-entity id="solarModel" position="0 0.04 0" scale="0.78 0.78 0.78">
-  <!-- orbit paths -->
-  <a-torus position="0 0.58 0" rotation="90 0 0" radius="0.24" radius-tubular="0.002" material="color:#8c9db7;opacity:.45;transparent:true"></a-torus>
-  <a-torus position="0 0.58 0" rotation="90 0 0" radius="0.38" radius-tubular="0.002" material="color:#8c9db7;opacity:.4;transparent:true"></a-torus>
-  <a-torus position="0 0.58 0" rotation="90 0 0" radius="0.52" radius-tubular="0.002" material="color:#8c9db7;opacity:.35;transparent:true"></a-torus>
-  <a-torus position="0 0.58 0" rotation="90 0 0" radius="0.68" radius-tubular="0.002" material="color:#8c9db7;opacity:.3;transparent:true"></a-torus>
-  <a-torus position="0 0.58 0" rotation="90 0 0" radius="0.84" radius-tubular="0.002" material="color:#8c9db7;opacity:.28;transparent:true"></a-torus>
-  <a-torus position="0 0.58 0" rotation="90 0 0" radius="1.00" radius-tubular="0.002" material="color:#8c9db7;opacity:.25;transparent:true"></a-torus>
-  <a-torus position="0 0.58 0" rotation="90 0 0" radius="1.16" radius-tubular="0.002" material="color:#8c9db7;opacity:.22;transparent:true"></a-torus>
-  <a-torus position="0 0.58 0" rotation="90 0 0" radius="1.32" radius-tubular="0.002" material="color:#8c9db7;opacity:.2;transparent:true"></a-torus>
-  <a-sphere id="sun" position="0 0.58 0" radius="0.13" material="color:#ffbd38;emissive:#ff8a00;emissiveIntensity:0.8;roughness:0.35"></a-sphere>
-  <a-entity text="value: SUN;align:center;color:#ffe5a1;width:0.5" position="0 0.78 0"></a-entity>
-  <a-entity id="mercuryOrbit" position="0 0 0"><a-sphere class="planet" data-planet="Mercury" position="0.24 0.58 0" radius="0.025" material="color:#9b9690"></a-sphere></a-entity>
-  <a-entity id="venusOrbit"><a-sphere class="planet" data-planet="Venus" position="0.38 0.58 0" radius="0.043" material="color:#e5b66c"></a-sphere></a-entity>
-  <a-entity id="earthOrbit"><a-sphere class="planet" data-planet="Earth" position="0.52 0.58 0" radius="0.047" material="color:#318bd6;roughness:0.7"></a-sphere><a-sphere position="0.52 0.58 0" radius="0.048" material="color:#4bb36b;wireframe:true;opacity:.45;transparent:true"></a-sphere></a-entity>
-  <a-entity id="marsOrbit"><a-sphere class="planet" data-planet="Mars" position="0.68 0.58 0" radius="0.035" material="color:#c85b3c"></a-sphere></a-entity>
-  <a-entity id="jupiterOrbit"><a-sphere class="planet" data-planet="Jupiter" position="0.84 0.58 0" radius="0.085" material="color:#d9a879"></a-sphere></a-entity>
-  <a-entity id="saturnOrbit"><a-sphere class="planet" data-planet="Saturn" position="1.00 0.58 0" radius="0.072" material="color:#e4cc8b"></a-sphere><a-torus position="1 0.58 0" rotation="70 0 0" radius="0.105" radius-tubular="0.012" material="color:#d8c18b"></a-torus></a-entity>
-  <a-entity id="uranusOrbit"><a-sphere class="planet" data-planet="Uranus" position="1.16 0.58 0" radius="0.058" material="color:#8bd5dc"></a-sphere></a-entity>
-  <a-entity id="neptuneOrbit"><a-sphere class="planet" data-planet="Neptune" position="1.32 0.58 0" radius="0.056" material="color:#426fe0"></a-sphere></a-entity>
+<div id="top"><div class="brand"><strong>ORBITAL / EXPLORER</strong><small>Augmented reality · Solar system</small></div><div class="pill" id="status">● FINDING HIRO MARKER</div></div>
+<div id="bottom">
+ <div id="planetbar"></div>
+ <section id="panel">
+  <div class="panelHead"><div><div id="planetName">The Sun</div><div id="planetType">G-type main-sequence star</div></div><div class="pill" id="order">STAR</div></div>
+  <p id="description">The star at the centre of our solar system. Select a planet to explore its surface, orbit and key facts.</p>
+  <div class="stats">
+   <div class="stat"><b id="stat1">5,500°C</b><span>Surface temp.</span></div>
+   <div class="stat"><b id="stat2">1.39M km</b><span>Diameter</span></div>
+   <div class="stat"><b id="stat3">4.6B years</b><span>Age</span></div>
+   <div class="stat"><b id="stat4">Star</b><span>Class</span></div>
+  </div>
+  <div class="actions"><button class="action primary" id="focus">Focus object</button><button class="action" id="reset">Show Sun</button><button class="action" id="spin">Pause rotation</button></div>
+ </section>
+ <div id="hint">Point your camera at the Hiro marker · Tap a planet or use the selector</div>
+</div>
+
+<a-scene embedded vr-mode-ui="enabled:false" renderer="antialias:true; colorManagement:true; physicallyCorrectLights:true" arjs="sourceType:webcam; trackingMethod:best; debugUIEnabled:false">
+ <a-assets timeout="20000">
+  <img id="sunTex" crossorigin="anonymous" src="https://www.solarsystemscope.com/textures/download/2k_sun.jpg">
+  <img id="mercuryTex" crossorigin="anonymous" src="https://www.solarsystemscope.com/textures/download/2k_mercury.jpg">
+  <img id="venusTex" crossorigin="anonymous" src="https://www.solarsystemscope.com/textures/download/2k_venus_surface.jpg">
+  <img id="earthTex" crossorigin="anonymous" src="https://www.solarsystemscope.com/textures/download/2k_earth_daymap.jpg">
+  <img id="marsTex" crossorigin="anonymous" src="https://www.solarsystemscope.com/textures/download/2k_mars.jpg">
+  <img id="jupiterTex" crossorigin="anonymous" src="https://www.solarsystemscope.com/textures/download/2k_jupiter.jpg">
+  <img id="saturnTex" crossorigin="anonymous" src="https://www.solarsystemscope.com/textures/download/2k_saturn.jpg">
+  <img id="uranusTex" crossorigin="anonymous" src="https://www.solarsystemscope.com/textures/download/2k_uranus.jpg">
+  <img id="neptuneTex" crossorigin="anonymous" src="https://www.solarsystemscope.com/textures/download/2k_neptune.jpg">
+ </a-assets>
+ <a-entity light="type:ambient;intensity:1.05"></a-entity>
+ <a-entity light="type:point;intensity:2.4;distance:30;decay:1" position="0 1 0"></a-entity>
+ <a-marker id="hiro" preset="hiro" smooth="true" smoothCount="8" smoothTolerance=".01" smoothThreshold="2">
+  <a-entity id="solar" position="0 .15 0">
+   <a-sphere id="sun" class="orb" data-name="Sun" radius=".31" position="0 .32 0" material="src:#sunTex;emissive:#ff9a32;emissiveIntensity:.65;roughness:1" animation="property:rotation;to:0 360 0;loop:true;dur:45000;easing:linear"></a-sphere>
+   <a-sphere radius=".34" position="0 .32 0" material="color:#ff9c36;transparent:true;opacity:.10;shader:flat"></a-sphere>
+   <a-entity id="planetGroup">
+    <a-sphere class="orb" data-name="Mercury" radius=".055" position=".52 .32 0" material="src:#mercuryTex;roughness:1" animation="property:rotation;to:0 360 0;loop:true;dur:12000;easing:linear"></a-sphere>
+    <a-sphere class="orb" data-name="Venus" radius=".085" position=".78 .32 0" material="src:#venusTex;roughness:1" animation="property:rotation;to:0 360 0;loop:true;dur:18000;easing:linear"></a-sphere>
+    <a-sphere class="orb" data-name="Earth" radius=".09" position="1.08 .32 0" material="src:#earthTex;roughness:.9" animation="property:rotation;to:0 360 0;loop:true;dur:14000;easing:linear"></a-sphere>
+    <a-sphere class="orb" data-name="Mars" radius=".068" position="1.39 .32 0" material="src:#marsTex;roughness:1" animation="property:rotation;to:0 360 0;loop:true;dur:16000;easing:linear"></a-sphere>
+    <a-sphere class="orb" data-name="Jupiter" radius=".19" position="1.83 .32 0" material="src:#jupiterTex;roughness:1" animation="property:rotation;to:0 360 0;loop:true;dur:10000;easing:linear"></a-sphere>
+    <a-sphere class="orb" data-name="Saturn" radius=".16" position="2.34 .32 0" material="src:#saturnTex;roughness:1" animation="property:rotation;to:0 360 0;loop:true;dur:11000;easing:linear"></a-sphere>
+    <a-ring position="2.34 .32 0" rotation="-68 0 0" radius-inner=".21" radius-outer=".34" material="color:#cbb58d;side:double;opacity:.85;transparent:true"></a-ring>
+    <a-sphere class="orb" data-name="Uranus" radius=".12" position="2.82 .32 0" material="src:#uranusTex;roughness:1" animation="property:rotation;to:0 360 0;loop:true;dur:13000;easing:linear"></a-sphere>
+    <a-sphere class="orb" data-name="Neptune" radius=".115" position="3.25 .32 0" material="src:#neptuneTex;roughness:1" animation="property:rotation;to:0 360 0;loop:true;dur:15000;easing:linear"></a-sphere>
+   </a-entity>
+   <a-entity id="orbitLines"></a-entity>
+   <a-plane rotation="-90 0 0" position="0 .01 0" width="7.2" height="4.4" material="color:#08152a;opacity:.0;transparent:true"></a-plane>
+  </a-entity>
+ </a-marker>
+ <a-entity camera>
+  <a-cursor raycaster="objects:.orb" fuse="false" material="color:#ffffff;shader:flat;opacity:0" geometry="primitive:ring;radiusInner:.008;radiusOuter:.012"></a-cursor>
  </a-entity>
-</a-marker>
-<a-entity camera><a-cursor fuse="false" raycaster="objects: .planet; far: 10" material="color: #ffffff; shader: flat; opacity: 0.0" geometry="primitive: ring; radiusInner: 0.012; radiusOuter: 0.018"></a-cursor></a-entity>
 </a-scene>
 <script>
-const data={
-Mercury:{order:'1st planet',fact:'Mercury is the smallest planet and the closest planet to the Sun. Its heavily cratered surface resembles our Moon, and it has almost no atmosphere to retain heat.',year:'88 Earth days',day:'59 Earth days',temp:'167°C avg.',moons:'0',type:'Terrestrial',color:'#b8b2a9'},
-Venus:{order:'2nd planet',fact:'Venus has a thick carbon-dioxide atmosphere and intense greenhouse effect. Its surface is the hottest of all the planets, with crushing atmospheric pressure.',year:'225 Earth days',day:'243 Earth days',temp:'464°C avg.',moons:'0',type:'Terrestrial',color:'#e5b66c'},
-Earth:{order:'3rd planet',fact:'Earth is the only world currently known to support life. Its active geology, protective atmosphere and abundant liquid water make it uniquely habitable.',year:'365.25 days',day:'23h 56m',temp:'15°C avg.',moons:'1',type:'Terrestrial',color:'#55a9ed'},
-Mars:{order:'4th planet',fact:'Mars is known as the Red Planet because iron minerals in its soil create a rusty colour. Olympus Mons, the largest known volcano in the Solar System, rises from its surface.',year:'687 Earth days',day:'24h 37m',temp:'−65°C avg.',moons:'2',type:'Terrestrial',color:'#d66b4b'},
-Jupiter:{order:'5th planet',fact:'Jupiter is the largest planet, a gas giant with powerful storms. Its Great Red Spot is a giant storm that has persisted for centuries.',year:'11.86 Earth years',day:'9h 56m',temp:'−110°C cloud tops',moons:'95+',type:'Gas giant',color:'#d9a879'},
-Saturn:{order:'6th planet',fact:'Saturn is famous for its broad ring system, made mostly of countless pieces of water ice and rocky material. It is so low-density that it would float in a sufficiently large ocean.',year:'29.4 Earth years',day:'10h 42m',temp:'−140°C cloud tops',moons:'146+',type:'Gas giant',color:'#e4cc8b'},
-Uranus:{order:'7th planet',fact:'Uranus is an ice giant that rotates on its side. Its extreme axial tilt produces unusual seasons, each lasting many years.',year:'84 Earth years',day:'17h 14m',temp:'−195°C avg.',moons:'28',type:'Ice giant',color:'#8bd5dc'},
-Neptune:{order:'8th planet',fact:'Neptune is a distant ice giant with supersonic winds and deep blue clouds. Its great distance from the Sun makes its orbit exceptionally long.',year:'164.8 Earth years',day:'16h 6m',temp:'−200°C avg.',moons:'16',type:'Ice giant',color:'#6688f0'}};
-const info=document.getElementById('info'),statusEl=document.getElementById('status'),list=document.getElementById('planetList');let tourTimer=null,tourIndex=0;
-function showPlanet(name){
- const d=data[name];if(!d)return;
- info.innerHTML=`<div class="planet-hero"><span class="planet-orb" style="background:radial-gradient(circle at 32% 28%,#fff8,${d.color} 38%,#111827 100%)"></span><div><strong style="color:${d.color};font-size:15px">${name}</strong><div style="font-size:10px;color:#9fb4d4">${d.order} · ${d.type}</div></div></div><div>${d.fact}</div><div class="detail-grid"><div class="metric"><b>${d.year}</b><span>YEAR LENGTH</span></div><div class="metric"><b>${d.day}</b><span>DAY LENGTH</span></div><div class="metric"><b>${d.moons}</b><span>KNOWN MOONS</span></div><div class="metric"><b>${d.temp}</b><span>TEMPERATURE</span></div><div class="metric"><b>${d.type}</b><span>PLANET TYPE</span></div></div>`;
- document.querySelectorAll('.planet-list .btn').forEach(b=>b.classList.toggle('active',b.dataset.name===name));
- document.querySelectorAll('.planet').forEach(p=>p.classList.toggle('selected',p.dataset.planet===name));
-}
-Object.keys(data).forEach(name=>{const b=document.createElement('button');b.className='btn';b.textContent=name;b.dataset.name=name;b.onclick=()=>{clearInterval(tourTimer);showPlanet(name)};list.appendChild(b)});\ndocument.querySelectorAll('.planet').forEach(p=>{p.classList.add('clickable');p.addEventListener('click',()=>{clearInterval(tourTimer);showPlanet(p.dataset.planet)});p.addEventListener('touchend',()=>{clearInterval(tourTimer);showPlanet(p.dataset.planet)})});
-document.getElementById('facts').onclick=()=>{info.innerHTML='<strong>Did you know?</strong> The Solar System formed about 4.6 billion years ago. The four inner planets are rocky; Jupiter and Saturn are gas giants, while Uranus and Neptune are ice giants.'};
-document.getElementById('reset').onclick=()=>{clearInterval(tourTimer);info.innerHTML='<strong>Choose a planet:</strong> Tap a planet in the AR scene or select its name below to open its explorer card, facts and orbital data.';document.querySelectorAll('.planet').forEach(p=>p.classList.remove('selected'));document.querySelectorAll('.planet-list .btn').forEach(b=>b.classList.remove('active'));};
-document.getElementById('tour').onclick=()=>{clearInterval(tourTimer);tourIndex=0;const names=Object.keys(data);showPlanet(names[tourIndex]);tourTimer=setInterval(()=>{tourIndex++;if(tourIndex>=names.length){clearInterval(tourTimer);return}showPlanet(names[tourIndex])},3500)};
-const marker=document.getElementById('hiroMarker');marker.addEventListener('markerFound',()=>{statusEl.innerHTML='<span class="dot" style="background:#48d6a0"></span>Marker detected — explore the planets'});marker.addEventListener('markerLost',()=>{statusEl.innerHTML='<span class="dot"></span>Marker lost — point camera at the full Hiro marker'});
-// Gentle independent spin for the sun and planet bodies.
-const scene=document.querySelector('a-scene');scene.addEventListener('loaded',()=>{document.querySelectorAll('.planet').forEach((p,i)=>{p.setAttribute('animation','property:rotation;to:0 360 0;loop:true;dur:'+(5000+i*650)+';easing:linear')});document.getElementById('sun').setAttribute('animation','property:rotation;to:0 360 0;loop:true;dur:12000;easing:linear')});
+const facts={
+"Sun":{type:"G-type main-sequence star",order:"STAR",desc:"The Sun contains about 99.86% of the solar system's mass. Its energy is produced by nuclear fusion in its core.",stats:["5,500°C","1.39M km","4.6B years","G2V star"]},
+"Mercury":{type:"Terrestrial planet",order:"01 / 08",desc:"The smallest planet and closest to the Sun. Its ancient surface is densely covered with impact craters, while its thin exosphere cannot retain heat.",stats:["167°C avg.","4,879 km","88 days","Rocky"]},
+"Venus":{type:"Terrestrial planet",order:"02 / 08",desc:"A world wrapped in dense carbon-dioxide clouds. An extreme greenhouse effect makes Venus the hottest planetary surface in the solar system.",stats:["464°C avg.","12,104 km","225 days","Rocky"]},
+"Earth":{type:"Terrestrial planet",order:"03 / 08",desc:"Our home world: the only known planet with stable liquid water on its surface and a biosphere. Its magnetic field helps shield the atmosphere.",stats:["15°C avg.","12,742 km","365 days","Rocky"]},
+"Mars":{type:"Terrestrial planet",order:"04 / 08",desc:"The Red Planet has iron-rich dust, ancient river valleys and the enormous shield volcano Olympus Mons. Robotic missions search for signs of past habitability.",stats:["−65°C avg.","6,779 km","687 days","Rocky"]},
+"Jupiter":{type:"Gas giant",order:"05 / 08",desc:"The largest planet, with turbulent cloud bands and the long-lived Great Red Spot. Jupiter's strong magnetic field and many moons form a complex system.",stats:["−110°C clouds","139,820 km","11.86 years","Gas giant"]},
+"Saturn":{type:"Gas giant",order:"06 / 08",desc:"A gas giant surrounded by spectacular rings made mostly of water ice. Its moon Titan has lakes of liquid methane and ethane.",stats:["−140°C clouds","116,460 km","29.4 years","Gas giant"]},
+"Uranus":{type:"Ice giant",order:"07 / 08",desc:"An ice giant that rotates on its side, likely following an ancient collision. Its blue-green colour comes from methane in the atmosphere.",stats:["−195°C avg.","50,724 km","84 years","Ice giant"]},
+"Neptune":{type:"Ice giant",order:"08 / 08",desc:"A distant, cold world with supersonic winds and dynamic storms. It takes nearly 165 Earth years to complete one orbit around the Sun.",stats:["−200°C avg.","49,244 km","164.8 years","Ice giant"]}
+};
+const names=Object.keys(facts),bar=document.getElementById('planetbar');let selected='Sun',paused=false;
+names.forEach(n=>{const b=document.createElement('button');b.className='planetBtn'+(n==='Sun'?' active':'');b.textContent=n;b.onclick=()=>select(n);bar.appendChild(b)});
+function select(n){selected=n;const f=facts[n];document.getElementById('planetName').textContent=n;document.getElementById('planetType').textContent=f.type;document.getElementById('order').textContent=f.order;document.getElementById('description').textContent=f.desc;['stat1','stat2','stat3','stat4'].forEach((id,i)=>document.getElementById(id).textContent=f.stats[i]);document.querySelectorAll('.planetBtn').forEach(b=>b.classList.toggle('active',b.textContent===n));}
+document.querySelectorAll('.orb').forEach(o=>o.addEventListener('click',()=>select(o.dataset.name)));
+document.getElementById('reset').onclick=()=>select('Sun');
+document.getElementById('focus').onclick=()=>{const target=document.querySelector('.orb[data-name="'+selected+'"]');if(target){target.setAttribute('scale','1.25 1.25 1.25');setTimeout(()=>target.setAttribute('scale','1 1 1'),650)}};
+document.getElementById('spin').onclick=()=>{paused=!paused;document.querySelectorAll('[animation]').forEach(e=>e.pauseAnimations? (paused?e.pauseAnimations():e.play()):null);document.getElementById('spin').textContent=paused?'Resume rotation':'Pause rotation'};
+const marker=document.getElementById('hiro');marker.addEventListener('markerFound',()=>document.getElementById('status').textContent='● HIRO MARKER FOUND');marker.addEventListener('markerLost',()=>document.getElementById('status').textContent='● FINDING HIRO MARKER');
 </script>
 </body></html>
